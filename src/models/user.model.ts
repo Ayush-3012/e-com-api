@@ -1,7 +1,20 @@
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 
-const userSchema = new mongoose.Schema(
+interface IUser {
+  name: string;
+  email: string;
+  password: string;
+  role: "user" | "admin";
+}
+
+interface IUserMethods {
+  validatePassword(password: string): Promise<boolean>;
+}
+
+type UserModel = mongoose.Model<IUser, {}, IUserMethods>;
+
+const userSchema = new mongoose.Schema<IUser, UserModel, IUserMethods>(
   {
     name: {
       type: String,
@@ -31,10 +44,10 @@ const userSchema = new mongoose.Schema(
 
 userSchema.methods.validatePassword = async function (password: string) {
   try {
-    return await bcrypt.compare(this.password, password.toString());
+    return await bcrypt.compare(password, this.password);
   } catch (error) {
     return false;
   }
 };
 
-export const User = mongoose.model("User", userSchema);
+export const User = mongoose.model<IUser, UserModel>("User", userSchema);
